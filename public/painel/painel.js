@@ -29,6 +29,9 @@
     const body = { agenda, fat, avisos, cli, rem, promo, cfg, conta }[S.tab]();
     app.innerHTML = `<div class="top"><div class="in"><div class="brand"><img src="/assets/logo.png" alt="Barbearia Moisés" style="height:40px;width:auto;display:block"></div><nav class="tabs">${TABS().map(([k, n]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}">${n}</button>`).join('')}</nav><span class="who"><span class="muted" style="font-size:13px">${esc(S.me.name)}</span><button class="btn sec sm" id="logout" type="button">Sair</button></span></div></div><main class="pg">${body}</main>`;
   }
+  // rótulos para tabelas viram "cartões" no celular
+  function labelTables() { document.querySelectorAll('#app table').forEach(t => { const hs = [...t.querySelectorAll('thead th')].map(h => h.textContent.trim()); if (!hs.length) return; t.querySelectorAll('tbody tr').forEach(tr => [...tr.children].forEach((td, i) => { if (td.tagName === 'TD' && !td.dataset.l && !td.colSpan > 1 && td.colSpan < 2 && hs[i]) td.dataset.l = hs[i]; })); }); }
+  try { new MutationObserver(labelTables).observe(document.body, { childList: true, subtree: true }); } catch {}
   // ---------------- agenda ----------------
   async function loadAg() { try { S.nt = (await api('/api/notices')).items; } catch {} const q = `from=${S.day}&to=${S.day}` + (isOwner() && S.staff ? '&staff=' + S.staff : '') + (!isOwner() && S.all ? '&all=1' : ''); S.ag = await api('/api/agenda?' + q); }
   const stPill = (s) => ({ agendado: '<span class="pill g">agendado</span>', concluido: '<span class="pill ok">concluído</span>', faltou: '<span class="pill bad">faltou</span>', cancelado: '<span class="pill bad">cancelado</span>' }[s] || '');

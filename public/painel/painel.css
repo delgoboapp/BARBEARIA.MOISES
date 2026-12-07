@@ -27,3 +27,20 @@ tr.cold td{background:rgba(217,128,128,.13);color:#f1c4c4}tr.cold td:first-child
 .pg .tabs button{flex:1 1 auto;text-align:center;background:var(--card);border:1px solid var(--line);padding:9px 10px}
 .pg .tabs button.on{border-color:var(--gold)}
 }
+@media(max-width:700px){
+.panel{overflow:visible!important;padding:14px 12px}
+.panel table,.panel tbody,.panel tr,.panel td{display:block;width:100%}
+.panel thead{display:none}
+.panel tr{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:0 0 10px;background:rgba(255,255,255,.02)}
+.panel td{border:0;padding:6px 0;text-align:left!important}
+.panel td[data-l]::before{content:attr(data-l);display:block;color:var(--mut);font-size:11px;margin-bottom:3px;letter-spacing:.03em}
+.panel td input,.panel td select{width:100%}
+.panel td .btn{width:auto;margin:2px 6px 2px 0}
+tr.cold{box-shadow:inset 3px 0 0 var(--bad)}
+tr.cold td{background:none}
+}
+@media(max-width:700px){
+.panel td input[type=checkbox]{width:20px;height:20px}
+.panel td .chk{display:inline-flex!important;width:auto!important;align-items:center;gap:8px;margin:6px 12px 6px 0!important;vertical-align:middle}
+.panel td .chk span{position:static}
+}
