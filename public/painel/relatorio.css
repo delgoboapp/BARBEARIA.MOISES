@@ -13,3 +13,5 @@ footer{padding:12px 26px 20px;color:var(--mut);font-size:11px;border-top:1px sol
 @page{size:A4;margin:10mm}@media print{body{background:#fff}.bar{display:none}.page{margin:0;box-shadow:none;max-width:none}.hd,.stat,.pill,.aviso{-webkit-print-color-adjust:exact;print-color-adjust:exact}tr,.it,.stat{break-inside:avoid}}
 
 .hd .mk{width:170px;height:auto;display:block}
+
+#ft .dev{font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.7}#ft .dev b{font-weight:600}

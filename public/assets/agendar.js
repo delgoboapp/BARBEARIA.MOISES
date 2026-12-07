@@ -14,7 +14,7 @@
     $('#info').innerHTML = `<div class="it">${ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')}<div><b>Horário de atendimento</b><span>${hoursText(s.hours)}</span></div></div>
 <div class="it">${ic('<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>')}<div><b>Nossa localização</b><a href="${esc(s.maps)}" target="_blank" rel="noopener">${esc(s.address)}</a></div></div>
 <div class="it">${ic('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>')}<div><b>Telefone</b><a href="tel:+${esc(s.wa)}">${esc(s.phone)}</a></div></div>`;
-    $('#foot').textContent = s.name + ' © ' + new Date().getFullYear();
+    $('#foot').innerHTML = esc(s.name) + ' © ' + new Date().getFullYear() + '<small class="dev">Desenvolvido por <b>STRATÉCHNE</b></small>';
   }
   function form() {
     const i = S.info, today = i.today, max = add(today, i.shop.maxDays), pr = (i.promos || []).map(p => `<div class="promo"><b>${esc(p.name)}</b>${p.descr ? `<span>${esc(p.descr)}</span>` : ''}<small>Válida até ${p.valid_until.split('-').reverse().join('/')}</small></div>`).join('') + ((i.promos || []).length ? '<p class="hint" style="margin:8px 0 0">Tem o código da promoção? Digite no campo "Código da promoção" ao agendar.</p>' : '');

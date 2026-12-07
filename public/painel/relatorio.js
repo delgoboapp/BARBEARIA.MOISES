@@ -7,7 +7,7 @@
     $('#t').textContent = R.title; $('#s').textContent = R.sub + ' • emitido por ' + R.who; $('#body').innerHTML = R.html; document.title = R.title + ' • Barbearia Moisés';
     $('#body').querySelectorAll('h3').forEach(h => { h.style.display = ''; });
   }
-  fetch('/api/public?a=info').then(r => r.json()).then(j => { if (j && j.shop) $('#ft').textContent = `${j.shop.name} • ${j.shop.address} • ${j.shop.phone}`; }).catch(() => {});
+  fetch('/api/public?a=info').then(r => r.json()).then(j => { if (j && j.shop) $('#ft').innerHTML = ((s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])))(`${j.shop.name} • ${j.shop.address} • ${j.shop.phone}`) + '<br><span class="dev">Desenvolvido por <b>STRATÉCHNE</b></span>'; }).catch(() => {});
   $('#print').onclick = () => window.print();
   $('#close').onclick = () => { window.close(); history.length > 1 && history.back(); };
   $('#share').onclick = async () => {
