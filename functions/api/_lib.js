@@ -76,7 +76,7 @@ export async function ensureSchema(env) {
   const q = (s) => env.DB.prepare(s);
   await env.DB.batch([
     q(`CREATE TABLE IF NOT EXISTS shops(id TEXT PRIMARY KEY,slug TEXT NOT NULL UNIQUE,name TEXT NOT NULL,data TEXT NOT NULL)`),
-    q(`CREATE TABLE IF NOT EXISTS staff(id TEXT PRIMARY KEY,shop_id TEXT NOT NULL,name TEXT NOT NULL,repasse REAL NOT NULL DEFAULT 0,mode TEXT NOT NULL DEFAULT 'corte',active INTEGER NOT NULL DEFAULT 1,sort INTEGER NOT NULL DEFAULT 0)`),
+    q(`CREATE TABLE IF NOT EXISTS staff(id TEXT PRIMARY KEY,shop_id TEXT NOT NULL,name TEXT NOT NULL,repasse REAL NOT NULL DEFAULT 0,mode TEXT NOT NULL DEFAULT 'corte',active INTEGER NOT NULL DEFAULT 1,sort INTEGER NOT NULL DEFAULT 0,hours TEXT,phone TEXT)`),
     q(`CREATE TABLE IF NOT EXISTS services(id TEXT PRIMARY KEY,shop_id TEXT NOT NULL,name TEXT NOT NULL,minutes INTEGER NOT NULL,price REAL NOT NULL,active INTEGER NOT NULL DEFAULT 1,sort INTEGER NOT NULL DEFAULT 0,courtesy INTEGER NOT NULL DEFAULT 0)`),
     q(`CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,shop_id TEXT NOT NULL,name TEXT NOT NULL,login TEXT NOT NULL UNIQUE,role TEXT NOT NULL,staff_id TEXT,active INTEGER NOT NULL DEFAULT 1,salt TEXT,hash TEXT,sv INTEGER NOT NULL DEFAULT 0,created_at TEXT,feed_token TEXT)`),
     q(`CREATE TABLE IF NOT EXISTS appts(id TEXT PRIMARY KEY,shop_id TEXT NOT NULL,staff_id TEXT NOT NULL,service_id TEXT,service_name TEXT NOT NULL,client_name TEXT NOT NULL,phone TEXT NOT NULL,day TEXT NOT NULL,start_min INTEGER NOT NULL,dur INTEGER NOT NULL,price REAL NOT NULL DEFAULT 0,status TEXT NOT NULL DEFAULT 'agendado',source TEXT NOT NULL DEFAULT 'site',consent_remind INTEGER NOT NULL DEFAULT 1,consent_promo INTEGER NOT NULL DEFAULT 0,token TEXT,note TEXT,r24 TEXT,r2 TEXT,rc TEXT,confirmed_at TEXT,pay TEXT,promo_id TEXT,promo_name TEXT,created_at TEXT NOT NULL)`),
@@ -95,7 +95,7 @@ export async function ensureSchema(env) {
     q(`CREATE INDEX IF NOT EXISTS ix_attempts ON attempts(k,at)`),
   ]);
   // bancos criados numa versão anterior: acrescenta colunas novas (ignora se já existirem)
-  for (const sql of ['ALTER TABLE appts ADD COLUMN promo_id TEXT', 'ALTER TABLE appts ADD COLUMN promo_name TEXT', 'ALTER TABLE promos ADD COLUMN code TEXT', 'ALTER TABLE clients ADD COLUMN obs TEXT', 'ALTER TABLE services ADD COLUMN courtesy INTEGER NOT NULL DEFAULT 0']) { try { await env.DB.prepare(sql).run(); } catch {} }
+  for (const sql of ['ALTER TABLE appts ADD COLUMN promo_id TEXT', 'ALTER TABLE appts ADD COLUMN promo_name TEXT', 'ALTER TABLE promos ADD COLUMN code TEXT', 'ALTER TABLE clients ADD COLUMN obs TEXT', 'ALTER TABLE services ADD COLUMN courtesy INTEGER NOT NULL DEFAULT 0', 'ALTER TABLE staff ADD COLUMN hours TEXT', 'ALTER TABLE staff ADD COLUMN phone TEXT']) { try { await env.DB.prepare(sql).run(); } catch {} }
   schemaDone.add(env.DB);
 }
 // Cadastro automático do cliente: nome + telefone => número sequencial da barbearia (#0001, #0002…)
@@ -125,7 +125,9 @@ export function publicCfg(shop) { const c = shop.cfg; return { name: shop.name, 
 
 // ---------- agenda: horários livres ----------
 export async function freeSlots(env, shop, staffId, day, dur, ignoreId = '') {
-  const c = shop.cfg, h = c.hours[weekday(day)]; if (!h) return [];
+  const c = shop.cfg; let h = c.hours[weekday(day)]; if (!h) return [];
+  const sr = await env.DB.prepare('SELECT hours FROM staff WHERE id=?').bind(staffId).first();   // dias e horários próprios do barbeiro (dentro do horário da casa)
+  if (sr && sr.hours) { let mine = null; try { mine = JSON.parse(sr.hours); } catch {} if (mine && Object.prototype.hasOwnProperty.call(mine, weekday(day))) { const m = mine[weekday(day)]; if (!m) return []; h = [Math.max(h[0], m[0]), Math.min(h[1], m[1])]; if (h[1] <= h[0]) return []; } }
   const t0 = Date.now(), today = dayBR(t0);
   if (day < today || day > addDays(today, c.maxDays)) return [];
   const busy = [];

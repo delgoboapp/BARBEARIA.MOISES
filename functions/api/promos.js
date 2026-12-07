@@ -1,12 +1,12 @@
 import { json, fail, guard, uid, now, isDay, dayBR, promoCode, codeOk } from './_lib.js';
 // Promoções: o barbeiro cadastra nome, descrição e validade; aparecem no site enquanto estiverem válidas.
 export async function onRequestGet(context) {
-  const g = await guard(context, []); if (g.err) return g.err; const { user } = g;
+  const g = await guard(context, ['owner']); if (g.err) return g.err; const { user } = g;
   const rows = (await context.env.DB.prepare('SELECT p.*,s.name staff_name FROM promos p LEFT JOIN staff s ON s.id=p.staff_id WHERE p.shop_id=? ORDER BY p.valid_until DESC LIMIT 200').bind(user.shop_id).all()).results || [];
   return json({ ok: true, today: dayBR(), items: rows.map(r => ({ id: r.id, name: r.name, descr: r.descr || '', code: r.code || '', valid_until: r.valid_until, active: !!r.active, by: r.staff_name || '', mine: user.role === 'owner' || r.staff_id === user.staff_id })) });
 }
 export async function onRequestPost(context) {
-  const g = await guard(context, [], true); if (g.err) return g.err; const { user } = g, { env } = context;
+  const g = await guard(context, ['owner'], true); if (g.err) return g.err; const { user } = g, { env } = context;
   const b = await context.request.json().catch(() => ({})), str = (v, n) => String(v ?? '').trim().slice(0, n);
   const can = async (id) => { const r = await env.DB.prepare('SELECT * FROM promos WHERE id=? AND shop_id=?').bind(String(id || ''), user.shop_id).first(); return r && (user.role === 'owner' || r.staff_id === user.staff_id) ? r : null; };
   if (b.action === 'save') {

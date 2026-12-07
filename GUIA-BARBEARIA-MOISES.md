@@ -67,3 +67,9 @@ Corte Infantil, Barba, Corte, Corte de máquina e **Corte Cortesia** (os valores
 
 ## Finalizar atendimento
 O barbeiro confirma o valor e pode tocar em **Editar valor**. Também pode escolher o serviço realizado, a forma de pagamento e escrever **observações** do atendimento (aparecem na ficha do cliente).
+
+## Quem vê o quê
+- **Moisés (dono):** tudo — Financeiro, Promoções, Configurações (barbearia, serviços, repasse, acessos e senhas).
+- **John Jefferson:** Agenda, Avisos, Clientes, Lembretes e Minha conta. **Não** vê Financeiro, Promoções, Configurações, repasse, valores de serviços de outros nem acessos/senhas.
+- Cada barbeiro define seus **dias e horários de atendimento** em **Minha conta → "Meus dias e horários de atendimento"** (dentro do horário da casa). Quem não define nada segue o horário da barbearia.
+- O telefone de cada barbeiro é cadastrado pelo Moisés em Configurações → Barbeiros.

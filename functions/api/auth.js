@@ -38,6 +38,7 @@ export async function onRequestPost(context) {
       q('INSERT INTO shops(id,slug,name,data) VALUES(?,?,?,?)', shopId, 'moises', 'Barbearia Moisés', JSON.stringify(DEFAULT_CFG)),
       q('INSERT INTO staff(id,shop_id,name,repasse,active,sort) VALUES(?,?,?,0,1,1)', s1, shopId, 'Moisés'),
       q('INSERT INTO staff(id,shop_id,name,repasse,active,sort) VALUES(?,?,?,0,1,2)', s2, shopId, 'John Jefferson'),
+      q("UPDATE staff SET phone='42998118637' WHERE id=?", s2),
       q('INSERT INTO services(id,shop_id,name,minutes,price,active,sort,courtesy) VALUES(?,?,?,30,35,1,1,0)', uid('sv'), shopId, 'Corte Infantil'),
       q('INSERT INTO services(id,shop_id,name,minutes,price,active,sort,courtesy) VALUES(?,?,?,30,35,1,2,0)', uid('sv'), shopId, 'Barba'),
       q('INSERT INTO services(id,shop_id,name,minutes,price,active,sort,courtesy) VALUES(?,?,?,30,45,1,3,0)', uid('sv'), shopId, 'Corte'),
