@@ -16,3 +16,14 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{color:var(--mut);fon
 tr.cold td{background:rgba(217,128,128,.13);color:#f1c4c4}tr.cold td:first-child{box-shadow:inset 3px 0 0 var(--bad)}tr[data-cl]{cursor:pointer}tr[data-cl]:hover td{background:rgba(200,169,106,.08)}tr.cold:hover td{background:rgba(217,128,128,.2)}.aviso.cold{border-color:#6b3535;background:rgba(217,128,128,.1);display:flex;gap:12px;align-items:center}.aviso.cold .ex{background:var(--bad)}.btn.wa{background:#2e7d4f;color:#fff;border-color:#2e7d4f;text-decoration:none;white-space:nowrap}
 
 .top .who{display:flex;align-items:center;gap:10px;margin-left:auto;white-space:nowrap}.top .who .btn{width:auto}
+@media(max-width:700px){
+.top{position:static}
+.top .in{padding:10px 12px 8px;gap:8px 10px}
+.top .brand{order:1}.top .who{order:2;margin-left:auto}
+.top .tabs{order:3;flex:0 0 100%;width:100%;overflow:visible;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.top .tabs button{padding:10px 4px;text-align:center;background:var(--card);border:1px solid var(--line);font-size:14px;white-space:normal}
+.top .tabs button.on{border-color:var(--gold);color:var(--gold2)}
+.pg .tabs{overflow:visible;flex-wrap:wrap;gap:6px}
+.pg .tabs button{flex:1 1 auto;text-align:center;background:var(--card);border:1px solid var(--line);padding:9px 10px}
+.pg .tabs button.on{border-color:var(--gold)}
+}
