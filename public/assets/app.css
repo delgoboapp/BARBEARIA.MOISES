@@ -23,3 +23,5 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold)}
 .check{width:54px;height:54px;border-radius:50%;border:1.5px solid var(--ok);display:grid;place-content:center;margin:0 auto 10px;color:var(--ok);font-size:26px}
 .promo{border:1px solid #5b4d2d;background:#1d1c18;border-radius:10px;padding:12px 14px;margin-top:8px}.promo b{display:block;color:var(--gold2)}.promo span{display:block;color:var(--ink);font-size:14px;margin-top:2px}.promo small{display:block;color:var(--mut);margin-top:4px}
 .aviso{display:flex;gap:12px;align-items:flex-start;background:#241d14;border:1px solid #6b5426;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:14px}.aviso .ex{flex:none;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#16130c;font-weight:800;display:grid;place-content:center;font-size:15px;line-height:1}
+
+.logo .mark{display:block;margin:0 auto;width:min(300px,78vw);height:auto}
