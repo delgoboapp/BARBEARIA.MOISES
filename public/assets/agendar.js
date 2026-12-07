@@ -28,7 +28,6 @@
 <label class="f">Telefone / WhatsApp<input type="tel" id="phone" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="(42) 99999-9999"></label>
 <label class="f">Código da promoção (opcional)<input type="text" id="code" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="Digite o código, se tiver" style="text-transform:uppercase"></label>
 <label class="chk"><input type="checkbox" id="c1"><span>Autorizo a barbearia a me enviar, por WhatsApp, a confirmação e os lembretes do meu horário (1 dia e 2 horas antes).</span></label>
-<label class="chk"><input type="checkbox" id="c2"><span>Aceito receber, de vez em quando, um convite para um novo corte (opcional).</span></label>
 <div class="err" id="err" hidden></div><button class="btn" id="go" type="submit" style="margin-top:16px">Confirmar agendamento</button><p class="hint" style="text-align:center">Você recebe a confirmação e os lembretes do seu horário.</p></form>`;
     if (!S.service && i.services.length === 1) { S.service = i.services[0].id; $('input[name=service]').checked = true; }
   }
@@ -52,7 +51,7 @@
     if (!S.service) return bad('Escolha o serviço.'); if (!S.day) return bad('Escolha a data.'); if (S.min === null) return bad('Escolha um horário.');
     if (($('#name').value.trim().length) < 2) return bad('Informe seu nome.'); if ($('#phone').value.replace(/\D/g, '').length < 10) return bad('Informe o telefone com DDD.'); if (!$('#c1').checked) return bad('Marque a autorização dos lembretes para continuar.');
     go.disabled = true; go.textContent = 'Confirmando…';
-    try { const r = await api('/api/public', { action: 'book', staff: S.staff, service: S.service, day: S.day, min: S.min, name: $('#name').value, phone: $('#phone').value, consent: true, promo: $('#c2').checked, code: $('#code').value }); done(r); }
+    try { const r = await api('/api/public', { action: 'book', staff: S.staff, service: S.service, day: S.day, min: S.min, name: $('#name').value, phone: $('#phone').value, consent: true, promo: false, code: $('#code').value }); done(r); }
     catch (er) { bad(er.message); go.disabled = false; go.textContent = 'Confirmar agendamento'; if (/ocupado/.test(er.message)) loadSlots(); }
   });
   function done(r) {
