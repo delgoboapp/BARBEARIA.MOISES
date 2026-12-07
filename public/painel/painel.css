@@ -14,3 +14,5 @@ table{width:100%;border-collapse:collapse;font-size:14px}th{color:var(--mut);fon
 .login{max-width:380px;margin:12vh auto;padding:0 18px}.login .card{margin-top:18px}
 
 tr.cold td{background:rgba(217,128,128,.13);color:#f1c4c4}tr.cold td:first-child{box-shadow:inset 3px 0 0 var(--bad)}tr[data-cl]{cursor:pointer}tr[data-cl]:hover td{background:rgba(200,169,106,.08)}tr.cold:hover td{background:rgba(217,128,128,.2)}.aviso.cold{border-color:#6b3535;background:rgba(217,128,128,.1);display:flex;gap:12px;align-items:center}.aviso.cold .ex{background:var(--bad)}.btn.wa{background:#2e7d4f;color:#fff;border-color:#2e7d4f;text-decoration:none;white-space:nowrap}
+
+.top .who{display:flex;align-items:center;gap:10px;margin-left:auto;white-space:nowrap}.top .who .btn{width:auto}

@@ -25,7 +25,7 @@
   function draw() {
     const app = $('#app'); if (!S.me) { app.innerHTML = loginHtml(); return; }
     const body = { agenda, fat, avisos, cli, rem, promo, cfg, conta }[S.tab]();
-    app.innerHTML = `<div class="top"><div class="in"><div class="brand"><img src="/assets/logo.svg" alt="Barbearia Moisés" style="height:38px;width:auto;display:block"></div><nav class="tabs">${TABS().map(([k, n]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}">${n}</button>`).join('')}</nav><span class="muted" style="font-size:13px">${esc(S.me.name)}</span></div></div><main class="pg">${body}</main>`;
+    app.innerHTML = `<div class="top"><div class="in"><div class="brand"><img src="/assets/logo.svg" alt="Barbearia Moisés" style="height:38px;width:auto;display:block"></div><nav class="tabs">${TABS().map(([k, n]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}">${n}</button>`).join('')}</nav><span class="who"><span class="muted" style="font-size:13px">${esc(S.me.name)}</span><button class="btn sec sm" id="logout" type="button">Sair</button></span></div></div><main class="pg">${body}</main>`;
   }
   // ---------------- agenda ----------------
   async function loadAg() { try { S.nt = (await api('/api/notices')).items; } catch {} const q = `from=${S.day}&to=${S.day}` + (isOwner() && S.staff ? '&staff=' + S.staff : '') + (!isOwner() && S.all ? '&all=1' : ''); S.ag = await api('/api/agenda?' + q); }
