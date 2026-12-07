@@ -7,7 +7,7 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:22px 0}
 .hero{text-align:center;padding:6px 0 18px}.hero h1{font-size:28px;font-weight:600}.hero p{margin:6px 0 0;color:var(--mut);font-size:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}.card h2{color:var(--gold);font-size:19px;margin-bottom:12px}
 label.f{display:block;margin:14px 0 0;font-size:13px;color:var(--mut);font-weight:500}
-input[type=text],input[type=tel],input[type=date],input[type=password],input[type=number],input[type=time],input[type=search],select,textarea{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:6px;color:var(--ink);outline:none}
+input:not([type]),input[type=text],input[type=email],input[type=tel],input[type=date],input[type=password],input[type=number],input[type=time],input[type=search],select,textarea{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:6px;color:var(--ink);outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--gold)}
 .opts{display:grid;gap:8px;margin-top:8px}.opt{display:flex;align-items:center;gap:11px;padding:12px 14px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;cursor:pointer}
 .opt input{appearance:none;width:18px;height:18px;border:1.5px solid var(--mut);border-radius:50%;margin:0;flex:none;display:grid;place-content:center}.opt input:checked{border-color:var(--gold)}.opt input:checked::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--gold)}.opt:has(input:checked){border-color:var(--gold);background:#1d1c18}.opt span.p{margin-left:auto;color:var(--mut);font-size:13px;white-space:nowrap}

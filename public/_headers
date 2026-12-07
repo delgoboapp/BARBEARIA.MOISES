@@ -7,4 +7,8 @@
 /api/*
   Cache-Control: no-store
 /assets/*
-  Cache-Control: public, max-age=3600
+  Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache
+/*.html
+  Cache-Control: no-cache

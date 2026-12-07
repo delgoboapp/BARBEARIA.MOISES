@@ -25,6 +25,18 @@ export async function onRequestPost(context) {
     else { const n = (await env.DB.prepare('SELECT COUNT(*) n FROM staff WHERE shop_id=?').bind(sid).first()).n; await env.DB.prepare('INSERT INTO staff(id,shop_id,name,repasse,mode,active,sort) VALUES(?,?,?,?,?,1,?)').bind(uid('st'), sid, name, repasse, mode, n + 1).run(); }
     return json({ ok: true });
   }
+  if (b.action === 'staff_delete') {   // excluir profissional: só se nunca atendeu; com histórico, apenas desmarcar "atende"
+    const st = await env.DB.prepare('SELECT * FROM staff WHERE id=? AND shop_id=?').bind(String(b.id || ''), sid).first(); if (!st) return fail(404, 'NF', 'Profissional não encontrado.');
+    if (await env.DB.prepare("SELECT 1 x FROM users WHERE staff_id=? AND role='owner'").bind(st.id).first()) return fail(409, 'OWNER', 'O dono não pode ser excluído.');
+    if (await env.DB.prepare('SELECT 1 x FROM appts WHERE staff_id=? LIMIT 1').bind(st.id).first()) return fail(409, 'HISTORY', 'Este barbeiro tem atendimentos no histórico e no financeiro. Para não perder esses dados, desmarque "atende": ele sai da agenda e do site, e o histórico fica guardado.');
+    await env.DB.batch([env.DB.prepare('DELETE FROM blocks WHERE staff_id=?').bind(st.id), env.DB.prepare('DELETE FROM users WHERE staff_id=? AND shop_id=?').bind(st.id, sid), env.DB.prepare('DELETE FROM staff WHERE id=?').bind(st.id)]);
+    return json({ ok: true });
+  }
+  if (b.action === 'service_delete') {   // o histórico guarda o nome do serviço, então pode excluir; a Cortesia é padrão do sistema
+    const sv = await env.DB.prepare('SELECT * FROM services WHERE id=? AND shop_id=?').bind(String(b.id || ''), sid).first(); if (!sv) return fail(404, 'NF', 'Serviço não encontrado.');
+    if (sv.courtesy) return fail(409, 'COURTESY', 'A Cortesia é padrão do sistema. Para parar de usar, desmarque "ativo".');
+    await env.DB.prepare('DELETE FROM services WHERE id=?').bind(sv.id).run(); return json({ ok: true });
+  }
   if (b.action === 'service') {
     const name = str(b.name, 60), minutes = Math.floor(num(b.minutes, 5, 480)), price = num(b.price, 0, 99999); if (!name || isNaN(minutes) || isNaN(price)) return fail(422, 'ARGS', 'Confira nome, duração e valor.');
     if (b.id) await env.DB.prepare('UPDATE services SET name=?,minutes=?,price=CASE WHEN courtesy=1 THEN 0 ELSE ? END,active=? WHERE id=? AND shop_id=?').bind(name, minutes, price, b.active === false ? 0 : 1, String(b.id), sid).run();
