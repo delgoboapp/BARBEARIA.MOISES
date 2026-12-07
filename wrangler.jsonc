@@ -3,6 +3,13 @@
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
-  "d1_databases": [ { "binding": "DB", "database_name": "barbearia-moises", "database_id": "COLE-AQUI-O-ID-DO-D1" } ],
+  "d1_databases": [ { "binding": "DB", "database_name": "barbearia-moises", "database_id": "{
+  "name": "barbearia-moises",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "d1_databases": [ { "binding": "DB", "database_name": "barbearia-moises", "database_id": "c0869f59-29f7-4d5b-976d-53a4da5f1497" } ],
+  "triggers": { "crons": ["*/10 * * * *"] }
+}" } ],
   "triggers": { "crons": ["*/10 * * * *"] }
 }
