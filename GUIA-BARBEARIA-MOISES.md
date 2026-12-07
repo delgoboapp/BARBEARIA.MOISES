@@ -27,13 +27,19 @@ Depois faça um novo deploy (Deployments → Retry deployment).
 1. Abra `seusite/painel/`.
 2. Código de instalação + usuário `MOISES.BARBEIRO` + senha. Esse login é o do dono (vê tudo).
 3. Em **Configurações**:
-   - Defina a **comissão do Jhon** (% do faturamento dele que vai para a casa).
+   - Defina o **repasse do Jhon em R$** (o valor que ele paga ao Moisés): por corte finalizado ou valor fixo por mês. Começa em R$ 0.
    - Confira serviços, valores e durações (os iniciais são Corte R$ 45, Barba R$ 45 e Corte + Barba R$ 90: ajuste).
    - Em "Criar acesso para um barbeiro": profissional Jhon, usuário `JHON.BARBEIRO` e a senha dele.
 4. Em **Minha conta**, cada barbeiro copia o link do calendário e assina no Google Agenda do Android.
 
 ## Financeiro (só o Moisés)
-Sub-abas: Resultado por barbeiro, Caixa (atendimentos finalizados entram sozinhos; entradas e saídas manuais exigem justificativa), Contas a pagar e Receitas a receber. O Jhon vê só o resultado dele.
+Sub-abas: Resultado por barbeiro, Caixa (atendimentos finalizados entram sozinhos; entradas e saídas manuais exigem justificativa), Contas a pagar e Receitas a receber. O Jhon **não vê o Financeiro** (nem valores de clientes). Todo relatório tem o botão **PDF / compartilhar** (com logo e identidade da barbearia): abre uma página pronta, aí é "Salvar em PDF" ou "Compartilhar".
+
+## Avisos
+Qualquer barbeiro publica avisos (aba **Avisos**), sempre marcados com **!**. Escolha se o aviso aparece no site para clientes ou só para a equipe.
+
+## Agenda
+Cada barbeiro age só na própria agenda, mas pode escolher "Agenda da barbearia (todos)" para apenas ver. Confirmar, remarcar, redirecionar e finalizar atendimento (o valor entra no Financeiro).
 
 ## 6. Lembretes de 1 dia e 2 horas antes
 Hoje, sem custo:

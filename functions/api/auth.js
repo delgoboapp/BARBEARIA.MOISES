@@ -36,8 +36,8 @@ export async function onRequestPost(context) {
     const q = (s, ...a) => env.DB.prepare(s).bind(...a);
     await env.DB.batch([
       q('INSERT INTO shops(id,slug,name,data) VALUES(?,?,?,?)', shopId, 'moises', 'Barbearia Moisés', JSON.stringify(DEFAULT_CFG)),
-      q('INSERT INTO staff(id,shop_id,name,pct,active,sort) VALUES(?,?,?,0,1,1)', s1, shopId, 'Moisés'),
-      q('INSERT INTO staff(id,shop_id,name,pct,active,sort) VALUES(?,?,?,0,1,2)', s2, shopId, 'Jhon'),
+      q('INSERT INTO staff(id,shop_id,name,repasse,active,sort) VALUES(?,?,?,0,1,1)', s1, shopId, 'Moisés'),
+      q('INSERT INTO staff(id,shop_id,name,repasse,active,sort) VALUES(?,?,?,0,1,2)', s2, shopId, 'Jhon'),
       q('INSERT INTO services(id,shop_id,name,minutes,price,active,sort) VALUES(?,?,?,30,45,1,1)', uid('sv'), shopId, 'Corte'),
       q('INSERT INTO services(id,shop_id,name,minutes,price,active,sort) VALUES(?,?,?,30,45,1,2)', uid('sv'), shopId, 'Barba'),
       q('INSERT INTO services(id,shop_id,name,minutes,price,active,sort) VALUES(?,?,?,60,90,1,3)', uid('sv'), shopId, 'Corte + Barba'),

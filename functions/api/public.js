@@ -17,7 +17,8 @@ export async function onRequestGet(context) {
     const staff = (await env.DB.prepare('SELECT id,name FROM staff WHERE shop_id=? AND active=1 ORDER BY sort,name').bind(shop.id).all()).results || [];
     const services = (await env.DB.prepare('SELECT id,name,minutes,price FROM services WHERE shop_id=? AND active=1 ORDER BY sort,name').bind(shop.id).all()).results || [];
     const promos = (await env.DB.prepare('SELECT id,name,descr,valid_until FROM promos WHERE shop_id=? AND active=1 AND valid_until>=? ORDER BY valid_until').bind(shop.id, dayBR()).all()).results || [];
-    return json({ ok: true, ready: true, shop: publicCfg(shop), staff, services, promos, today: dayBR() }, 200, { 'cache-control': 'public, max-age=30' });
+    const notices = (await env.DB.prepare("SELECT id,text,valid_until FROM notices WHERE shop_id=? AND audience='clientes' AND active=1 AND (valid_until='' OR valid_until>=?) ORDER BY created_at DESC LIMIT 5").bind(shop.id, dayBR()).all()).results || [];
+    return json({ ok: true, ready: true, shop: publicCfg(shop), staff, services, promos, notices, today: dayBR() }, 200, { 'cache-control': 'public, max-age=30' });
   }
   if (act === 'slots') {   // horários livres de um dia: ?staff=<id|any>&service=<id>&day=YYYY-MM-DD
     const day = q.get('day'); if (!isDay(day)) return fail(422, 'DAY', 'Data inválida.');

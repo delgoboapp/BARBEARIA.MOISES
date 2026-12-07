@@ -18,7 +18,8 @@
   }
   function form() {
     const i = S.info, today = i.today, max = add(today, i.shop.maxDays), pr = (i.promos || []).map(p => `<div class="promo"><b>${esc(p.name)}</b>${p.descr ? `<span>${esc(p.descr)}</span>` : ''}<small>Válida até ${p.valid_until.split('-').reverse().join('/')}</small></div>`).join('');
-    $('#main').innerHTML = (pr ? `<div class="card" style="margin-bottom:16px"><h2>Promoções</h2>${pr}</div>` : '') + `<form class="card" id="f" novalidate><h2>Agende seu corte</h2>
+    const nt = (i.notices || []).map(n => `<div class="aviso"><span class="ex">!</span><div>${esc(n.text)}</div></div>`).join('');
+    $('#main').innerHTML = nt + (pr ? `<div class="card" style="margin-bottom:16px"><h2>Promoções</h2>${pr}</div>` : '') + `<form class="card" id="f" novalidate><h2>Agende seu corte</h2>
 <label class="f">Escolha seu barbeiro</label><div class="opts">${[...i.staff.map(s => [s.id, s.name]), ['any', 'Primeiro disponível']].map(([id, n]) => `<label class="opt"><input type="radio" name="staff" value="${esc(id)}" ${id === S.staff ? 'checked' : ''}>${esc(n)}</label>`).join('')}</div>
 <label class="f">Serviço</label><div class="opts">${i.services.map((s, k) => `<label class="opt"><input type="radio" name="service" value="${esc(s.id)}" ${s.id === S.service ? 'checked' : ''}>${esc(s.name)}<span class="p">${money(s.price)} • ${s.minutes} min</span></label>`).join('')}</div>
 <div class="row" style="gap:12px;align-items:flex-start"><label class="f" style="flex:1;min-width:150px">Data<input type="date" id="day" min="${today}" max="${max}" value="${S.day}"></label></div>

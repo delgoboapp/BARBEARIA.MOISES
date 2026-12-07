@@ -5,7 +5,7 @@ export async function onRequestGet(context) {
   const g = await guard(context, ['owner']); if (g.err) return g.err; const { user } = g, { env } = context;
   const shop = await getShop(env, user.shop_id, true), a = async (t, o) => (await env.DB.prepare(`SELECT * FROM ${t} WHERE shop_id=? ORDER BY ${o}`).bind(user.shop_id).all()).results || [];
   const users = (await a('users', 'name')).map(u => ({ id: u.id, name: u.name, login: u.login, role: u.role, staff_id: u.staff_id, active: !!u.active }));
-  return json({ ok: true, shop: { name: shop.name, ...shop.cfg }, staff: (await a('staff', 'sort,name')).map(s => ({ id: s.id, name: s.name, pct: s.pct, active: !!s.active })), services: (await a('services', 'sort,name')).map(s => ({ id: s.id, name: s.name, minutes: s.minutes, price: s.price, active: !!s.active })), users, wa: { api: waReady(env) } });
+  return json({ ok: true, shop: { name: shop.name, ...shop.cfg }, staff: (await a('staff', 'sort,name')).map(s => ({ id: s.id, name: s.name, repasse: s.repasse, mode: s.mode, active: !!s.active })), services: (await a('services', 'sort,name')).map(s => ({ id: s.id, name: s.name, minutes: s.minutes, price: s.price, active: !!s.active })), users, wa: { api: waReady(env) } });
 }
 const num = (v, lo, hi) => { const n = Number(String(v).replace(',', '.')); return n >= lo && n <= hi ? n : NaN; };
 export async function onRequestPost(context) {
@@ -19,10 +19,10 @@ export async function onRequestPost(context) {
     const cfg = { ...shop.cfg, tagline: str(c.tagline, 120), address: str(c.address, 200), phone: str(c.phone, 30), wa, maps: str(c.maps, 400), hours, step, lead, maxDays };
     await env.DB.prepare('UPDATE shops SET name=?,data=? WHERE id=?').bind(str(b.name, 80) || shop.name, JSON.stringify(cfg), sid).run(); return json({ ok: true });
   }
-  if (b.action === 'staff') {   // pct = % do faturamento do profissional repassado ao dono
-    const name = str(b.name, 60); if (!name) return fail(422, 'NAME', 'Informe o nome.'); const pct = num(b.pct ?? 0, 0, 100); if (isNaN(pct)) return fail(422, 'PCT', 'Percentual de 0 a 100.');
-    if (b.id) { await env.DB.prepare('UPDATE staff SET name=?,pct=?,active=? WHERE id=? AND shop_id=?').bind(name, pct, b.active === false ? 0 : 1, String(b.id), sid).run(); }
-    else { const n = (await env.DB.prepare('SELECT COUNT(*) n FROM staff WHERE shop_id=?').bind(sid).first()).n; await env.DB.prepare('INSERT INTO staff(id,shop_id,name,pct,active,sort) VALUES(?,?,?,?,1,?)').bind(uid('st'), sid, name, pct, n + 1).run(); }
+  if (b.action === 'staff') {   // repasse = valor (R$) que o profissional repassa à casa: por corte finalizado ou fixo por mês
+    const name = str(b.name, 60); if (!name) return fail(422, 'NAME', 'Informe o nome.'); const repasse = num(b.repasse ?? 0, 0, 99999), mode = b.mode === 'mes' ? 'mes' : 'corte'; if (isNaN(repasse)) return fail(422, 'REPASSE', 'Informe o valor do repasse em R$.');
+    if (b.id) { await env.DB.prepare('UPDATE staff SET name=?,repasse=?,mode=?,active=? WHERE id=? AND shop_id=?').bind(name, repasse, mode, b.active === false ? 0 : 1, String(b.id), sid).run(); }
+    else { const n = (await env.DB.prepare('SELECT COUNT(*) n FROM staff WHERE shop_id=?').bind(sid).first()).n; await env.DB.prepare('INSERT INTO staff(id,shop_id,name,repasse,mode,active,sort) VALUES(?,?,?,?,?,1,?)').bind(uid('st'), sid, name, repasse, mode, n + 1).run(); }
     return json({ ok: true });
   }
   if (b.action === 'service') {

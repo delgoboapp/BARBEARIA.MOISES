@@ -5,7 +5,7 @@ export async function onRequestGet(context) {
   const q = new URL(context.request.url).searchParams, from = isDay(q.get('from')) ? q.get('from') : dayBR(), to = isDay(q.get('to')) ? q.get('to') : from;
   const all = user.role !== 'owner' && q.get('all') === '1';   // barbeiro pode VER a agenda geral (sem telefone/valores dos outros), mas só mexe na própria
   const staffFilter = user.role === 'owner' ? (q.get('staff') || '') : (all ? '' : user.staff_id);
-  const staff = ((await env.DB.prepare('SELECT id,name,pct FROM staff WHERE shop_id=? AND active=1 ORDER BY sort,name').bind(user.shop_id).all()).results || []).filter(s => user.role === 'owner' || all || s.id === user.staff_id);
+  const staff = ((await env.DB.prepare('SELECT id,name FROM staff WHERE shop_id=? AND active=1 ORDER BY sort,name').bind(user.shop_id).all()).results || []).filter(s => user.role === 'owner' || all || s.id === user.staff_id);
   const a = await env.DB.prepare(`SELECT a.*,s.name staff_name FROM appts a JOIN staff s ON s.id=a.staff_id WHERE a.shop_id=? AND a.day>=? AND a.day<=? ${staffFilter ? 'AND a.staff_id=?' : ''} ORDER BY a.day,a.start_min LIMIT 800`).bind(...[user.shop_id, from, to, ...(staffFilter ? [staffFilter] : [])]).all();
   const bl = await env.DB.prepare(`SELECT * FROM blocks WHERE shop_id=? AND day>=? AND day<=? ${staffFilter ? 'AND staff_id=?' : ''} ORDER BY day,from_min`).bind(...[user.shop_id, from, to, ...(staffFilter ? [staffFilter] : [])]).all();
   const team = (await env.DB.prepare('SELECT id,name FROM staff WHERE shop_id=? AND active=1 ORDER BY sort,name').bind(user.shop_id).all()).results || [];
