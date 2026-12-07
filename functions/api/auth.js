@@ -38,9 +38,11 @@ export async function onRequestPost(context) {
       q('INSERT INTO shops(id,slug,name,data) VALUES(?,?,?,?)', shopId, 'moises', 'Barbearia Moisés', JSON.stringify(DEFAULT_CFG)),
       q('INSERT INTO staff(id,shop_id,name,repasse,active,sort) VALUES(?,?,?,0,1,1)', s1, shopId, 'Moisés'),
       q('INSERT INTO staff(id,shop_id,name,repasse,active,sort) VALUES(?,?,?,0,1,2)', s2, shopId, 'Jhon'),
-      q('INSERT INTO services(id,shop_id,name,minutes,price,active,sort) VALUES(?,?,?,30,45,1,1)', uid('sv'), shopId, 'Corte'),
-      q('INSERT INTO services(id,shop_id,name,minutes,price,active,sort) VALUES(?,?,?,30,45,1,2)', uid('sv'), shopId, 'Barba'),
-      q('INSERT INTO services(id,shop_id,name,minutes,price,active,sort) VALUES(?,?,?,60,90,1,3)', uid('sv'), shopId, 'Corte + Barba'),
+      q('INSERT INTO services(id,shop_id,name,minutes,price,active,sort,courtesy) VALUES(?,?,?,30,35,1,1,0)', uid('sv'), shopId, 'Corte Infantil'),
+      q('INSERT INTO services(id,shop_id,name,minutes,price,active,sort,courtesy) VALUES(?,?,?,30,35,1,2,0)', uid('sv'), shopId, 'Barba'),
+      q('INSERT INTO services(id,shop_id,name,minutes,price,active,sort,courtesy) VALUES(?,?,?,30,45,1,3,0)', uid('sv'), shopId, 'Corte'),
+      q('INSERT INTO services(id,shop_id,name,minutes,price,active,sort,courtesy) VALUES(?,?,?,20,30,1,4,0)', uid('sv'), shopId, 'Corte de máquina'),
+      q('INSERT INTO services(id,shop_id,name,minutes,price,active,sort,courtesy) VALUES(?,?,?,30,0,1,5,1)', uid('sv'), shopId, 'Corte Cortesia'),
       q('INSERT INTO users(id,shop_id,name,login,role,staff_id,active,salt,hash,sv,created_at,feed_token) VALUES(?,?,?,?,?,?,1,?,?,0,?,?)', uidv, shopId, name, login, 'owner', s1, salt, hash, now(), token()),
     ]);
     return json({ ok: true }, 200, { 'set-cookie': await makeSession(env, { id: uidv, sv: 0 }) });

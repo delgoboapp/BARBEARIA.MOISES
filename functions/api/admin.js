@@ -5,7 +5,7 @@ export async function onRequestGet(context) {
   const g = await guard(context, ['owner']); if (g.err) return g.err; const { user } = g, { env } = context;
   const shop = await getShop(env, user.shop_id, true), a = async (t, o) => (await env.DB.prepare(`SELECT * FROM ${t} WHERE shop_id=? ORDER BY ${o}`).bind(user.shop_id).all()).results || [];
   const users = (await a('users', 'name')).map(u => ({ id: u.id, name: u.name, login: u.login, role: u.role, staff_id: u.staff_id, active: !!u.active }));
-  return json({ ok: true, shop: { name: shop.name, ...shop.cfg }, staff: (await a('staff', 'sort,name')).map(s => ({ id: s.id, name: s.name, repasse: s.repasse, mode: s.mode, active: !!s.active })), services: (await a('services', 'sort,name')).map(s => ({ id: s.id, name: s.name, minutes: s.minutes, price: s.price, active: !!s.active })), users, wa: { api: waReady(env) } });
+  return json({ ok: true, shop: { name: shop.name, ...shop.cfg }, staff: (await a('staff', 'sort,name')).map(s => ({ id: s.id, name: s.name, repasse: s.repasse, mode: s.mode, active: !!s.active })), services: (await a('services', 'sort,name')).map(s => ({ id: s.id, name: s.name, minutes: s.minutes, price: s.price, courtesy: !!s.courtesy, active: !!s.active })), users, wa: { api: waReady(env) } });
 }
 const num = (v, lo, hi) => { const n = Number(String(v).replace(',', '.')); return n >= lo && n <= hi ? n : NaN; };
 export async function onRequestPost(context) {
@@ -27,7 +27,7 @@ export async function onRequestPost(context) {
   }
   if (b.action === 'service') {
     const name = str(b.name, 60), minutes = Math.floor(num(b.minutes, 5, 480)), price = num(b.price, 0, 99999); if (!name || isNaN(minutes) || isNaN(price)) return fail(422, 'ARGS', 'Confira nome, duração e valor.');
-    if (b.id) await env.DB.prepare('UPDATE services SET name=?,minutes=?,price=?,active=? WHERE id=? AND shop_id=?').bind(name, minutes, price, b.active === false ? 0 : 1, String(b.id), sid).run();
+    if (b.id) await env.DB.prepare('UPDATE services SET name=?,minutes=?,price=CASE WHEN courtesy=1 THEN 0 ELSE ? END,active=? WHERE id=? AND shop_id=?').bind(name, minutes, price, b.active === false ? 0 : 1, String(b.id), sid).run();
     else { const n = (await env.DB.prepare('SELECT COUNT(*) n FROM services WHERE shop_id=?').bind(sid).first()).n; await env.DB.prepare('INSERT INTO services(id,shop_id,name,minutes,price,active,sort) VALUES(?,?,?,?,?,1,?)').bind(uid('sv'), sid, name, minutes, price, n + 1).run(); }
     return json({ ok: true });
   }

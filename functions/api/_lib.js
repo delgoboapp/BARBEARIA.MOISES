@@ -77,21 +77,38 @@ export async function ensureSchema(env) {
   await env.DB.batch([
     q(`CREATE TABLE IF NOT EXISTS shops(id TEXT PRIMARY KEY,slug TEXT NOT NULL UNIQUE,name TEXT NOT NULL,data TEXT NOT NULL)`),
     q(`CREATE TABLE IF NOT EXISTS staff(id TEXT PRIMARY KEY,shop_id TEXT NOT NULL,name TEXT NOT NULL,repasse REAL NOT NULL DEFAULT 0,mode TEXT NOT NULL DEFAULT 'corte',active INTEGER NOT NULL DEFAULT 1,sort INTEGER NOT NULL DEFAULT 0)`),
-    q(`CREATE TABLE IF NOT EXISTS services(id TEXT PRIMARY KEY,shop_id TEXT NOT NULL,name TEXT NOT NULL,minutes INTEGER NOT NULL,price REAL NOT NULL,active INTEGER NOT NULL DEFAULT 1,sort INTEGER NOT NULL DEFAULT 0)`),
+    q(`CREATE TABLE IF NOT EXISTS services(id TEXT PRIMARY KEY,shop_id TEXT NOT NULL,name TEXT NOT NULL,minutes INTEGER NOT NULL,price REAL NOT NULL,active INTEGER NOT NULL DEFAULT 1,sort INTEGER NOT NULL DEFAULT 0,courtesy INTEGER NOT NULL DEFAULT 0)`),
     q(`CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,shop_id TEXT NOT NULL,name TEXT NOT NULL,login TEXT NOT NULL UNIQUE,role TEXT NOT NULL,staff_id TEXT,active INTEGER NOT NULL DEFAULT 1,salt TEXT,hash TEXT,sv INTEGER NOT NULL DEFAULT 0,created_at TEXT,feed_token TEXT)`),
-    q(`CREATE TABLE IF NOT EXISTS appts(id TEXT PRIMARY KEY,shop_id TEXT NOT NULL,staff_id TEXT NOT NULL,service_id TEXT,service_name TEXT NOT NULL,client_name TEXT NOT NULL,phone TEXT NOT NULL,day TEXT NOT NULL,start_min INTEGER NOT NULL,dur INTEGER NOT NULL,price REAL NOT NULL DEFAULT 0,status TEXT NOT NULL DEFAULT 'agendado',source TEXT NOT NULL DEFAULT 'site',consent_remind INTEGER NOT NULL DEFAULT 1,consent_promo INTEGER NOT NULL DEFAULT 0,token TEXT,note TEXT,r24 TEXT,r2 TEXT,rc TEXT,confirmed_at TEXT,pay TEXT,created_at TEXT NOT NULL)`),
+    q(`CREATE TABLE IF NOT EXISTS appts(id TEXT PRIMARY KEY,shop_id TEXT NOT NULL,staff_id TEXT NOT NULL,service_id TEXT,service_name TEXT NOT NULL,client_name TEXT NOT NULL,phone TEXT NOT NULL,day TEXT NOT NULL,start_min INTEGER NOT NULL,dur INTEGER NOT NULL,price REAL NOT NULL DEFAULT 0,status TEXT NOT NULL DEFAULT 'agendado',source TEXT NOT NULL DEFAULT 'site',consent_remind INTEGER NOT NULL DEFAULT 1,consent_promo INTEGER NOT NULL DEFAULT 0,token TEXT,note TEXT,r24 TEXT,r2 TEXT,rc TEXT,confirmed_at TEXT,pay TEXT,promo_id TEXT,promo_name TEXT,created_at TEXT NOT NULL)`),
+    q(`CREATE TABLE IF NOT EXISTS clients(id TEXT PRIMARY KEY,shop_id TEXT NOT NULL,num INTEGER NOT NULL,name TEXT NOT NULL,phone TEXT NOT NULL,obs TEXT,created_at TEXT)`),
+    q(`CREATE UNIQUE INDEX IF NOT EXISTS ux_clients_phone ON clients(shop_id,phone)`),
+    q(`CREATE UNIQUE INDEX IF NOT EXISTS ux_clients_num ON clients(shop_id,num)`),
+    q(`CREATE INDEX IF NOT EXISTS ix_appts_phone ON appts(shop_id,phone)`),
     q(`CREATE INDEX IF NOT EXISTS ix_appts_day ON appts(shop_id,day)`),
     q(`CREATE INDEX IF NOT EXISTS ix_appts_token ON appts(token)`),
     q(`CREATE TABLE IF NOT EXISTS blocks(id TEXT PRIMARY KEY,shop_id TEXT NOT NULL,staff_id TEXT NOT NULL,day TEXT NOT NULL,from_min INTEGER NOT NULL,to_min INTEGER NOT NULL,note TEXT)`),
     q(`CREATE TABLE IF NOT EXISTS fin(id TEXT PRIMARY KEY,shop_id TEXT NOT NULL,kind TEXT NOT NULL,due TEXT NOT NULL,paid TEXT NOT NULL DEFAULT '',amount REAL NOT NULL,data TEXT NOT NULL,created_at TEXT)`),
     q(`CREATE INDEX IF NOT EXISTS ix_fin ON fin(shop_id,due)`),
     q(`CREATE TABLE IF NOT EXISTS notices(id TEXT PRIMARY KEY,shop_id TEXT NOT NULL,text TEXT NOT NULL,audience TEXT NOT NULL DEFAULT 'clientes',valid_until TEXT NOT NULL DEFAULT '',active INTEGER NOT NULL DEFAULT 1,staff_id TEXT,created_at TEXT)`),
-    q(`CREATE TABLE IF NOT EXISTS promos(id TEXT PRIMARY KEY,shop_id TEXT NOT NULL,name TEXT NOT NULL,descr TEXT,valid_until TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1,staff_id TEXT,created_at TEXT)`),
+    q(`CREATE TABLE IF NOT EXISTS promos(id TEXT PRIMARY KEY,shop_id TEXT NOT NULL,name TEXT NOT NULL,descr TEXT,valid_until TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1,staff_id TEXT,code TEXT,created_at TEXT)`),
     q(`CREATE TABLE IF NOT EXISTS attempts(k TEXT NOT NULL,at INTEGER NOT NULL)`),
     q(`CREATE INDEX IF NOT EXISTS ix_attempts ON attempts(k,at)`),
   ]);
+  // bancos criados numa versão anterior: acrescenta colunas novas (ignora se já existirem)
+  for (const sql of ['ALTER TABLE appts ADD COLUMN promo_id TEXT', 'ALTER TABLE appts ADD COLUMN promo_name TEXT', 'ALTER TABLE promos ADD COLUMN code TEXT', 'ALTER TABLE clients ADD COLUMN obs TEXT', 'ALTER TABLE services ADD COLUMN courtesy INTEGER NOT NULL DEFAULT 0']) { try { await env.DB.prepare(sql).run(); } catch {} }
   schemaDone.add(env.DB);
 }
+// Cadastro automático do cliente: nome + telefone => número sequencial da barbearia (#0001, #0002…)
+export async function upsertClient(env, shopId, name, phone) {
+  if (!phone) return null;
+  const get = () => env.DB.prepare('SELECT * FROM clients WHERE shop_id=? AND phone=?').bind(shopId, phone).first();
+  let c = await get(); if (c) return c;
+  for (let i = 0; i < 4 && !c; i++) { try { await env.DB.prepare('INSERT INTO clients(id,shop_id,num,name,phone,created_at) VALUES(?,?,(SELECT COALESCE(MAX(num),0)+1 FROM clients WHERE shop_id=?),?,?,?)').bind(uid('cl'), shopId, shopId, String(name || 'Cliente').slice(0, 80), phone, now()).run(); } catch {} c = await get(); }
+  return c;
+}
+export const clientNo = (n) => '#' + String(n).padStart(4, '0');
+export const promoCode = (v) => String(v || '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+export const codeOk = (c) => /^[A-Z0-9]{2,20}$/.test(c);
 export const DEFAULT_CFG = {
   tagline: 'Tradição, cuidado e estilo.', address: 'Av. Bonifácio Vilela, 170 – Centro, Ponta Grossa – PR • CEP 84010-330', phone: '(42) 99934-8893', wa: '5542999348893',
   maps: 'https://www.google.com/maps/search/?api=1&query=Av.+Bonif%C3%A1cio+Vilela%2C+170%2C+Ponta+Grossa+PR',

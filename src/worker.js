@@ -1,6 +1,7 @@
 import * as auth from '../functions/api/auth.js';
 import * as agenda from '../functions/api/agenda.js';
 import * as admin from '../functions/api/admin.js';
+import * as clients from '../functions/api/clients.js';
 import * as feed from '../functions/api/feed.js';
 import * as promos from '../functions/api/promos.js';
 import * as fin from '../functions/api/fin.js';
@@ -8,7 +9,7 @@ import * as notices from '../functions/api/notices.js';
 import * as pub from '../functions/api/public.js';
 import * as reports from '../functions/api/reports.js';
 import { runReminders } from '../functions/api/_wa.js';
-const routes = { auth, agenda, admin, fin, notices, feed, promos, public: pub, reports };
+const routes = { auth, agenda, admin, clients, fin, notices, feed, promos, public: pub, reports };
 const j = (s, o) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 export default {
   async fetch(request, env, ctx) {

@@ -52,3 +52,18 @@ Para ligar: conta WhatsApp Business Platform, número verificado, três modelos 
 ## 7. Divulgação
 - QR Code do endereço do site no espelho da barbearia.
 - Link do agendamento no perfil da empresa no Google Maps.
+
+## Clientes (cadastro automático)
+- Quando alguém agenda (pelo site, pelo painel ou no balcão), o cliente é cadastrado sozinho com **nome + telefone** e recebe um **número** (#0001, #0002…).
+- Aba **Clientes**: clique no cliente para abrir a ficha — telefone, quantidade de cortes, datas de cada corte, último corte, observações.
+- **Linha vermelha** = mais de 20 dias sem cortar (e sem horário marcado). Aparece o botão **Conversar via WhatsApp**, que abre a conversa direto no número cadastrado.
+- Moisés e Jhon podem **editar nome, telefone e observações**. Cada barbeiro vê os clientes que atendeu ou agendou com ele; o dono vê todos. Valores gastos só o dono vê.
+
+## Promoções com código
+Ao criar a promoção, o Moisés define um **código de uma palavra** (ex.: BARBA10). O site mostra a promoção, mas **não mostra o código**: o cliente só garante o benefício digitando o código no campo "Código da promoção" ao agendar. O barbeiro vê a promoção no horário e na hora de finalizar.
+
+## Serviços
+Corte Infantil, Barba, Corte, Corte de máquina e **Corte Cortesia** (os valores iniciais são sugestão: ajuste em Configurações). A Cortesia **não aparece no site**: o barbeiro escolhe "Corte Cortesia" ao finalizar o atendimento. Ela fica no histórico do cliente, mas **não gera caixa, faturamento nem repasse**.
+
+## Finalizar atendimento
+O barbeiro confirma o valor e pode tocar em **Editar valor**. Também pode escolher o serviço realizado, a forma de pagamento e escrever **observações** do atendimento (aparecem na ficha do cliente).

@@ -17,7 +17,7 @@
     $('#foot').textContent = s.name + ' © ' + new Date().getFullYear();
   }
   function form() {
-    const i = S.info, today = i.today, max = add(today, i.shop.maxDays), pr = (i.promos || []).map(p => `<div class="promo"><b>${esc(p.name)}</b>${p.descr ? `<span>${esc(p.descr)}</span>` : ''}<small>Válida até ${p.valid_until.split('-').reverse().join('/')}</small></div>`).join('');
+    const i = S.info, today = i.today, max = add(today, i.shop.maxDays), pr = (i.promos || []).map(p => `<div class="promo"><b>${esc(p.name)}</b>${p.descr ? `<span>${esc(p.descr)}</span>` : ''}<small>Válida até ${p.valid_until.split('-').reverse().join('/')}</small></div>`).join('') + ((i.promos || []).length ? '<p class="hint" style="margin:8px 0 0">Tem o código da promoção? Digite no campo "Código da promoção" ao agendar.</p>' : '');
     const nt = (i.notices || []).map(n => `<div class="aviso"><span class="ex">!</span><div>${esc(n.text)}</div></div>`).join('');
     $('#main').innerHTML = nt + (pr ? `<div class="card" style="margin-bottom:16px"><h2>Promoções</h2>${pr}</div>` : '') + `<form class="card" id="f" novalidate><h2>Agende seu corte</h2>
 <label class="f">Escolha seu barbeiro</label><div class="opts">${[...i.staff.map(s => [s.id, s.name]), ['any', 'Primeiro disponível']].map(([id, n]) => `<label class="opt"><input type="radio" name="staff" value="${esc(id)}" ${id === S.staff ? 'checked' : ''}>${esc(n)}</label>`).join('')}</div>
@@ -26,6 +26,7 @@
 <label class="f" id="slh" hidden>Horário</label><div class="slots" id="slots"></div><div class="hint" id="slmsg">Escolha o serviço e a data para ver os horários livres.</div>
 <label class="f">Nome completo<input type="text" id="name" autocomplete="name" maxlength="80" placeholder="Digite seu nome"></label>
 <label class="f">Telefone / WhatsApp<input type="tel" id="phone" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="(42) 99999-9999"></label>
+<label class="f">Código da promoção (opcional)<input type="text" id="code" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="Digite o código, se tiver" style="text-transform:uppercase"></label>
 <label class="chk"><input type="checkbox" id="c1"><span>Autorizo a barbearia a me enviar, por WhatsApp, a confirmação e os lembretes do meu horário (1 dia e 2 horas antes).</span></label>
 <label class="chk"><input type="checkbox" id="c2"><span>Aceito receber, de vez em quando, um convite para um novo corte (opcional).</span></label>
 <div class="err" id="err" hidden></div><button class="btn" id="go" type="submit" style="margin-top:16px">Confirmar agendamento</button><p class="hint" style="text-align:center">Você recebe a confirmação e os lembretes do seu horário.</p></form>`;
@@ -51,14 +52,14 @@
     if (!S.service) return bad('Escolha o serviço.'); if (!S.day) return bad('Escolha a data.'); if (S.min === null) return bad('Escolha um horário.');
     if (($('#name').value.trim().length) < 2) return bad('Informe seu nome.'); if ($('#phone').value.replace(/\D/g, '').length < 10) return bad('Informe o telefone com DDD.'); if (!$('#c1').checked) return bad('Marque a autorização dos lembretes para continuar.');
     go.disabled = true; go.textContent = 'Confirmando…';
-    try { const r = await api('/api/public', { action: 'book', staff: S.staff, service: S.service, day: S.day, min: S.min, name: $('#name').value, phone: $('#phone').value, consent: true, promo: $('#c2').checked }); done(r); }
+    try { const r = await api('/api/public', { action: 'book', staff: S.staff, service: S.service, day: S.day, min: S.min, name: $('#name').value, phone: $('#phone').value, consent: true, promo: $('#c2').checked, code: $('#code').value }); done(r); }
     catch (er) { bad(er.message); go.disabled = false; go.textContent = 'Confirmar agendamento'; if (/ocupado/.test(er.message)) loadSlots(); }
   });
   function done(r) {
     const a = r.appt, s = r.shop, link = location.origin + '/agendamento.html?t=' + a.token;
     try { localStorage.setItem('bm_last', a.token); } catch {}
     $('#main').innerHTML = `<div class="card" style="text-align:center"><div class="check">✓</div><h2 style="color:var(--ink)">Horário confirmado!</h2><p class="muted" style="margin:4px 0 0">Guarde este link para ver ou cancelar seu horário.</p>
-<div class="sum" style="text-align:left"><div><span>Quando</span><b>${esc(a.when)}</b></div><div><span>Serviço</span><b>${esc(a.service)}</b></div><div><span>Barbeiro</span><b>${esc(a.staff)}</b></div><div><span>Valor</span><b>${money(a.price)}</b></div><div><span>Local</span><b style="text-align:right">${esc(s.address)}</b></div></div>
+<div class="sum" style="text-align:left"><div><span>Quando</span><b>${esc(a.when)}</b></div><div><span>Serviço</span><b>${esc(a.service)}</b></div><div><span>Barbeiro</span><b>${esc(a.staff)}</b></div><div><span>Valor</span><b>${money(a.price)}</b></div>${a.promo ? `<div><span>Promoção</span><b>${esc(a.promo)} ✓</b></div>` : ''}<div><span>Local</span><b style="text-align:right">${esc(s.address)}</b></div></div>
 <a class="btn" href="/api/public?ics=${a.token}">Adicionar ao calendário (com lembretes)</a><div class="row" style="margin-top:10px;justify-content:center"><a class="btn sec sm" href="${link}">Ver / cancelar agendamento</a><a class="btn sec sm" target="_blank" rel="noopener" href="https://wa.me/${esc(s.wa)}">Falar com a barbearia</a></div>
 <p class="hint">Se você autorizou, também enviaremos lembretes por WhatsApp 1 dia e 2 horas antes.</p></div>`;
     window.scrollTo(0, 0);
